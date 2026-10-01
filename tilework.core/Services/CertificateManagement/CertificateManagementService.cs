@@ -118,7 +118,7 @@ public class CertificateManagementService : ICertificateManagementService
         };
 
 
-        await SignCertificate(certificate);
+        await SignCertificate(certificate, key);
 
         _dbContext.Certificates.Add(certificate);
         await _dbContext.SaveChangesAsync();
@@ -145,22 +145,22 @@ public class CertificateManagementService : ICertificateManagementService
         };
     }
 
-    private CertificateRequest GenerateCsr(Certificate certificate)
+    private CertificateRequest GenerateCsr(string fqdn, AsymmetricAlgorithm keyData)
     {
         CertificateRequest csr;
-        if(certificate.PrivateKey.KeyData is RSA rsaKey)
+        if(keyData is RSA rsaKey)
         {
             csr = new CertificateRequest(
-                $"CN={certificate.Fqdn}",
+                $"CN={fqdn}",
                 rsaKey,
                 HashAlgorithmName.SHA256, 
                 RSASignaturePadding.Pkcs1
             );
         }
-        else if(certificate.PrivateKey.KeyData is ECDsa ecKey)
+        else if(keyData is ECDsa ecKey)
         {
             csr = new CertificateRequest(
-                $"CN={certificate.Fqdn}",
+                $"CN={fqdn}",
                 ecKey,
                 HashAlgorithmName.SHA256
             );
@@ -177,22 +177,22 @@ public class CertificateManagementService : ICertificateManagementService
         return csr;
     }
 
-    private async Task SignCertificate(Certificate certificate)
+    private async Task SignCertificate(Certificate certificate, PrivateKey privateKey)
     {
-        if (certificate.Status != CertificateStatus.NEW)
-            throw new InvalidOperationException($"Cannot issue certificate: status is {certificate.Status}");
-
         var provider = GetProvider(certificate.Authority.Type);
         var config = certificate.Authority.Parameters;
-
-        var csr = GenerateCsr(certificate);
+        using var keyData = privateKey.KeyData;
+        var csr = GenerateCsr(certificate.Fqdn, keyData);
 
         (var chain, config) = await provider.SignCertificateRequest(certificate.Fqdn, csr, config);
 
-        certificate.CertificateData = chain;
-        certificate.ExpiresAtUtc = new DateTimeOffset(certificate.CertificateData.First().NotAfter.ToUniversalTime());
-        certificate.Status = CertificateStatus.ACTIVE;
+        var leafCertificate = chain.FirstOrDefault()
+            ?? throw new InvalidOperationException("Certificate authority returned an empty certificate chain");
 
+        certificate.PrivateKey = privateKey;
+        certificate.CertificateData = chain;
+        certificate.ExpiresAtUtc = new DateTimeOffset(leafCertificate.NotAfter.ToUniversalTime());
+        certificate.Status = CertificateStatus.ACTIVE;
         certificate.Authority.Parameters = config;
     }
 
@@ -224,9 +224,8 @@ public class CertificateManagementService : ICertificateManagementService
 
     private async Task<CertificateDTO> RenewCertificate(Certificate certificate)
     {
-        certificate.Status = CertificateStatus.NEW;
-        certificate.PrivateKey = GenerateKey(certificate.PrivateKey.Algorithm);
-        await SignCertificate(certificate);
+        var newPrivateKey = GenerateKey(certificate.PrivateKey.Algorithm);
+        await SignCertificate(certificate, newPrivateKey);
         await _dbContext.SaveChangesAsync();
 
         var cert = _mapper.Map<CertificateDTO>(certificate);
