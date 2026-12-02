@@ -40,10 +40,10 @@ public class HAProxyMonitor
         using var stream = client.GetStream();
         
         var cmd = Encoding.ASCII.GetBytes($"{command}\n");
-        stream.Write(cmd, 0, cmd.Length);
+        await stream.WriteAsync(cmd.AsMemory());
 
         var buffer = new byte[65535];
-        int bytesRead = stream.Read(buffer, 0, buffer.Length);
+        int bytesRead = await stream.ReadAsync(buffer.AsMemory());
         var response = Encoding.ASCII.GetString(buffer, 0, bytesRead);
 
         var lines = response.Split('\n')
@@ -85,10 +85,10 @@ public class HAProxyMonitor
         using var stream = client.GetStream();
 
         var cmd = Encoding.ASCII.GetBytes($"{command}\n");
-        stream.Write(cmd, 0, cmd.Length);
+        await stream.WriteAsync(cmd.AsMemory());
 
         var buffer = new byte[65535];
-        int bytesRead = stream.Read(buffer, 0, buffer.Length);
+        int bytesRead = await stream.ReadAsync(buffer.AsMemory());
         var response = Encoding.ASCII.GetString(buffer, 0, bytesRead);
 
         var raw = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
