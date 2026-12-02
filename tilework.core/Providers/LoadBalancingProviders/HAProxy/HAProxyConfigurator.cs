@@ -105,7 +105,7 @@ public class HAProxyConfigurator : BaseContainerProvider, ILoadBalancingConfigur
 
             var certFilePath = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
 
-            File.WriteAllText(certFilePath, $"{keyData}\n{certData}");
+            await File.WriteAllTextAsync(certFilePath, $"{keyData}\n{certData}");
 
             var containerFile = new ContainerFile()
             {
@@ -120,7 +120,7 @@ public class HAProxyConfigurator : BaseContainerProvider, ILoadBalancingConfigur
 
 
         var certListFilePath = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
-        File.WriteAllText(certListFilePath, certlist.ToString());
+        await File.WriteAllTextAsync(certListFilePath, certlist.ToString());
 
         containerFiles.Add(new ContainerFile()
         {

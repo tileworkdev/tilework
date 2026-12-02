@@ -91,6 +91,6 @@ if (args.Length > 0)
 }
 else
 {
-    app.Run();
+    await app.RunAsync();
     return 0;
 }
