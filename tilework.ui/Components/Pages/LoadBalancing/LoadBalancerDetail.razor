@@ -464,7 +464,10 @@
     private async Task<List<TimeSeriesChartData>> LoadMonitoringCharts(DateTimeOffset from, DateTimeOffset to, TimeSpan interval)
     {
         var charts = new List<TimeSeriesChartData>();
-        var includeHttpMetrics = _item?.Type == LoadBalancerType.APPLICATION;
+        if (_item is null)
+            return charts;
+
+        var includeHttpMetrics = _item.Type == LoadBalancerType.APPLICATION;
         List<LoadBalancingMonitorData>? data = await _loadBalancerService.GetLoadBalancerMonitoringData(_item.Id, interval, from, to)
             ?? new List<LoadBalancingMonitorData>();
 
