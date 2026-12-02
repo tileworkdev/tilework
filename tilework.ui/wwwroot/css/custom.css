@@ -9,3 +9,178 @@
   width: 100% !important;
   height: 100% !important;
 }
+
+/* Log terminal */
+.tilework-log-terminal {
+  overflow: hidden;
+  min-height: 24rem;
+  border: 1px solid #30363d;
+  border-radius: 0.5rem;
+  background: #0d1117;
+  color: #d1d7e0;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 4%);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+.tilework-log-output {
+  overflow: auto;
+  height: 32rem;
+  padding: 0.85rem 1rem;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  scrollbar-color: #484f58 #0d1117;
+}
+
+.tilework-log-line {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 1rem;
+  min-width: max-content;
+}
+
+.tilework-log-line:hover { background: rgb(255 255 255 / 4%); }
+
+.tilework-log-timestamp {
+  color: #7ee787;
+  user-select: none;
+}
+
+.tilework-log-message {
+  color: #d1d7e0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tilework-log-state { color: #8b949e; }
+.tilework-terminal-prompt { color: #58a6ff; }
+
+.tilework-terminal-cursor {
+  color: #f0f6fc;
+  animation: tilework-terminal-blink 1s steps(1, end) infinite;
+}
+
+@keyframes tilework-terminal-blink {
+  50% { opacity: 0; }
+}
+
+@media (max-width: 600px) {
+  .tilework-log-output {
+    height: 24rem;
+    padding: 0.75rem;
+    font-size: 0.75rem;
+  }
+
+  .tilework-log-line {
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin-bottom: 0.65rem;
+  }
+}
+
+.tilework-lb-log-table > .mud-table-container > table {
+  min-width: 70rem;
+}
+
+.tilework-lb-log-table .mud-table-cell {
+  white-space: nowrap;
+}
+
+.tilework-lb-log-timestamp { color: var(--mud-palette-text-secondary); font-variant-numeric: tabular-nums; }
+.tilework-lb-log-number { text-align: right !important; font-variant-numeric: tabular-nums; }
+
+.tilework-lb-log-request {
+  max-width: 30rem;
+}
+
+.tilework-lb-log-request-content {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.tilework-lb-log-path {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--mud-palette-text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tilework-lb-log-details {
+  background: var(--mud-palette-background-gray);
+}
+
+.tilework-lb-log-detail-table th,
+.tilework-lb-log-detail-table td {
+  vertical-align: top;
+  white-space: normal;
+}
+
+.tilework-lb-log-detail-table th {
+  color: var(--mud-palette-text-secondary);
+  font-weight: 600;
+  text-align: left;
+}
+
+.tilework-lb-log-detail-table code {
+  display: block;
+  font: inherit;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* Application shell */
+.tilework-appbar {
+  border-bottom: 1px solid var(--mud-palette-lines-default);
+}
+
+.tilework-wordmark {
+  color: var(--mud-palette-text-primary);
+  font-weight: 720;
+  letter-spacing: -0.025em;
+}
+
+.tilework-drawer {
+  background-image: none;
+}
+
+.tilework-nav-shell {
+  padding: 0.75rem 0.625rem 0.5rem;
+}
+
+.tilework-nav-menu .mud-nav-link {
+  border-radius: 0.625rem;
+  margin-block: 0.125rem;
+  position: relative;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.tilework-nav-menu .mud-nav-group > .mud-nav-link {
+  font-weight: 600;
+}
+
+.tilework-nav-menu .mud-nav-link:hover {
+  background-color: var(--mud-palette-action-default-hover);
+}
+
+.tilework-nav-menu .mud-nav-link.active:not(.mud-nav-link-disabled) {
+  color: var(--mud-palette-primary);
+  background-color: color-mix(in srgb, var(--mud-palette-primary) 12%, transparent);
+  font-weight: 650;
+}
+
+.tilework-nav-menu .mud-nav-link.active:not(.mud-nav-link-disabled)::before {
+  position: absolute;
+  inset-block: 0.55rem;
+  inset-inline-start: 0.3rem;
+  width: 0.2rem;
+  border-radius: 999px;
+  background: var(--mud-palette-primary);
+  content: "";
+}
+
+.tilework-nav-menu .mud-nav-link.active .mud-nav-link-icon {
+  color: var(--mud-palette-primary);
+}

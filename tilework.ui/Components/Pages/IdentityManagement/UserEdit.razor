@@ -4,7 +4,6 @@
 
 @using Tilework.IdentityManagement.Models
 @using Tilework.IdentityManagement.Services
-@using Tilework.Ui.Models
 
 
 @namespace Tilework.Ui.Components.Pages
@@ -18,9 +17,12 @@
 
 <PageTitle>@PageTitleHelper.Format("Edit user")</PageTitle>
 
-<GenericEditview Models="@(new EditFormModel[] { new EditFormModel(form) })" Title="@_item.UserName" Breadcrumbs="@_breadcrumbs"
-                 OnCancel="@(async () => NavigationManager.NavigateTo("/im/users"))"
-                 OnValidSubmit="Submit" />
+@if (_item is not null)
+{
+    <GenericEditview Models="@(new EditFormModel[] { new EditFormModel(form) })" Title="@_item.UserName" Breadcrumbs="@_breadcrumbs"
+                     OnCancel="@(async () => NavigationManager.NavigateTo("/im/users"))"
+                     OnValidSubmit="Submit" />
+}
 
 @code {
     [Parameter]
@@ -47,6 +49,7 @@
         catch (KeyNotFoundException) {
             NavigationManager.NavigateTo("/im/users");
             Snackbar.Add($"User {Id} not found", Severity.Error);
+            return;
         }
 
         _breadcrumbs.Add(new BreadcrumbItem(_item.UserName, href: $"/im/users/{Id}"));

@@ -14,6 +14,8 @@ using Tilework.LoadBalancing.Haproxy;
 
 using Tilework.CertificateManagement.Models;
 using Tilework.Monitoring.Services;
+using Tilework.Logging.Services;
+using Tilework.Core.Enums;
 using Tilework.Core.Persistence;
 
 
@@ -28,6 +30,7 @@ public class LoadBalancerService : ILoadBalancerService
     private readonly ILogger<LoadBalancerService> _logger;
     private readonly IMapper _mapper;
     private readonly MonitoringService _monitoringService;
+    private readonly LoggingService _loggingService;
 
 
     public LoadBalancerService(IServiceProvider serviceProvider,
@@ -35,13 +38,15 @@ public class LoadBalancerService : ILoadBalancerService
                                IMapper mapper,
                                IOptions<LoadBalancerConfiguration> settings,
                                ILogger<LoadBalancerService> logger,
-                               MonitoringService monitoringService)
+                               MonitoringService monitoringService,
+                               LoggingService loggingService)
     {
         _dbContext = dbContext;
         _logger = logger;
         _settings = settings.Value;
         _configurator = LoadConfigurator(serviceProvider, _settings);
         _monitoringService = monitoringService;
+        _loggingService = loggingService;
         _mapper = mapper;
     }
 
@@ -532,6 +537,37 @@ public class LoadBalancerService : ILoadBalancerService
         filters["instance"] = lb.Id.ToString();
 
         return await _monitoringService.GetMonitoringData<LoadBalancingMonitorData>("LoadBalancing", filters, interval, start, end);
+    }
+
+    public async Task<List<LoadBalancerLogEntry>> GetLoadBalancerLoggingData(Guid Id, DateTimeOffset start, DateTimeOffset end, SortOrder order)
+    {
+        var loadBalancer = await GetLoadBalancer(Id);
+        if (loadBalancer == null)
+            throw new ArgumentException("Invalid load balancer id", nameof(Id));
+
+        var filters = new Dictionary<string, string>
+        {
+            ["instance"] = loadBalancer.Name
+        };
+
+        var backendNames = await _dbContext.TargetGroups
+            .AsNoTracking()
+            .ToDictionaryAsync(group => group.Id.ToString(), group => group.Name);
+        var logData = await _loggingService.GetLoggingData("loadbalancing", filters, start, end, order);
+
+        var entries = new List<LoadBalancerLogEntry>();
+        foreach (var data in logData)
+        {
+            if (!HAProxyLogParser.TryParse(data, out var entry) || entry == null)
+                continue;
+
+            if (entry.Backend != null && backendNames.TryGetValue(entry.Backend, out var backendName))
+                entry = entry with { Backend = backendName };
+
+            entries.Add(entry);
+        }
+
+        return entries;
     }
 
     public async Task<List<LoadBalancingMonitorData>> GetTargetMonitoringData(Guid id, TimeSpan interval, DateTimeOffset start, DateTimeOffset end)

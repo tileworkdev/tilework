@@ -16,9 +16,12 @@
 
 <PageTitle>@PageTitleHelper.Format("Edit target group")</PageTitle>
 
-<GenericEditview Models="@(new EditFormModel[] { new EditFormModel(form) })" Title="@_item.Name" Breadcrumbs="@_breadcrumbs"
-                 OnCancel="@(async () => NavigationManager.NavigateTo("/lb/targetgroups"))"
-                 OnValidSubmit="Submit" />
+@if (_item is not null)
+{
+    <GenericEditview Models="@(new EditFormModel[] { new EditFormModel(form) })" Title="@_item.Name" Breadcrumbs="@_breadcrumbs"
+                     OnCancel="@(async () => NavigationManager.NavigateTo("/lb/targetgroups"))"
+                     OnValidSubmit="Submit" />
+}
 
 @code {
     [Parameter]
@@ -45,6 +48,7 @@
         catch (KeyNotFoundException) {
             NavigationManager.NavigateTo("/lb/targetgroups");
             Snackbar.Add($"Target group {Id} not found", Severity.Error);
+            return;
         }
 
         _breadcrumbs.Add(new BreadcrumbItem(_item.Name, href: $"/lb/targetgroups/{Id}"));

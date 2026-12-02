@@ -2,7 +2,6 @@
 
 @using Tilework.LoadBalancing.Models
 @using Tilework.LoadBalancing.Interfaces
-@using Tilework.Ui.Models
 
 @namespace Tilework.Ui.Components.Pages
 
@@ -14,9 +13,12 @@
 
 <PageTitle>@PageTitleHelper.Format("Edit load balancer")</PageTitle>
 
-<GenericEditview Models="@(new EditFormModel[] { new EditFormModel(form) })" Title="Edit load balancer" Breadcrumbs="@_breadcrumbs"
-                OnCancel="@(async () => NavigationManager.NavigateTo("/lb/loadbalancers"))"
-                OnValidSubmit="OnSubmit" />
+@if (_item is not null)
+{
+    <GenericEditview Models="@(new EditFormModel[] { new EditFormModel(form) })" Title="Edit load balancer" Breadcrumbs="@_breadcrumbs"
+                    OnCancel="@(async () => NavigationManager.NavigateTo("/lb/loadbalancers"))"
+                    OnValidSubmit="OnSubmit" />
+}
 
 @code {
     [Parameter]
@@ -39,6 +41,7 @@
         {
             NavigationManager.NavigateTo("/lb/loadbalancers");
             Snackbar.Add($"Load balancer {Id} not found", Severity.Error);
+            return;
         }
 
         form = _mapper.Map<EditLoadBalancerForm>(_item);

@@ -5,13 +5,13 @@
 @using Tilework.LoadBalancing.Enums
 @using Tilework.LoadBalancing.Interfaces
 @using Tilework.LoadBalancing.Models
+@using Tilework.Logging.Models
 
 @using Tilework.CertificateManagement.Interfaces
 @using Tilework.CertificateManagement.Models
 
 
 @using Tilework.Ui.Services
-@using Tilework.Ui.Components.Shared
 
 @namespace Tilework.Ui.Components.Pages
 
@@ -147,6 +147,9 @@
         <MudTabPanel Text="Monitoring">
 
             <TimeSeriesChartPanel Title="Monitoring" LoadData="LoadMonitoringCharts" />
+        </MudTabPanel>
+        <MudTabPanel Text="Logs">
+            <LoadBalancerLogViewerPanel Title="Load balancer logs" LoadData="LoadLoggingData" />
         </MudTabPanel>
 
     </TabContent>
@@ -461,7 +464,10 @@
     private async Task<List<TimeSeriesChartData>> LoadMonitoringCharts(DateTimeOffset from, DateTimeOffset to, TimeSpan interval)
     {
         var charts = new List<TimeSeriesChartData>();
-        var includeHttpMetrics = _item?.Type == LoadBalancerType.APPLICATION;
+        if (_item is null)
+            return charts;
+
+        var includeHttpMetrics = _item.Type == LoadBalancerType.APPLICATION;
         List<LoadBalancingMonitorData>? data = await _loadBalancerService.GetLoadBalancerMonitoringData(_item.Id, interval, from, to)
             ?? new List<LoadBalancingMonitorData>();
 
@@ -509,5 +515,13 @@
         }
 
         return charts;
+    }
+
+    private Task<List<LoadBalancerLogEntry>> LoadLoggingData(
+        DateTimeOffset from,
+        DateTimeOffset to,
+        SortOrder order)
+    {
+        return _loadBalancerService.GetLoadBalancerLoggingData(_item.Id, from, to, order);
     }
 }
