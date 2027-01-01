@@ -7,7 +7,7 @@
     <base href="/" />  
     <link href="css/fonts.css" rel="stylesheet" />
     <link href="css/custom.css" rel="stylesheet" />
-    <link href=@Assets["_content/MudBlazor/MudBlazor.min.css"] rel="stylesheet" />
+    <link href="_content/MudBlazor/MudBlazor.min.css?v=@MudVersion" rel="stylesheet" />
     <ImportMap />
     <link rel="icon" type="image/ico" href="favicon.ico" />
     <HeadOutlet @rendermode="InteractiveServer" />
@@ -18,8 +18,12 @@
     <script src="js/browserTimeZone.js"></script>
     <script src="js/download.js"></script>
     <script src="_framework/blazor.web.js"></script>
-    <script src=@Assets["_content/MudBlazor/MudBlazor.min.js"]></script>
+    <script src="_content/MudBlazor/MudBlazor.min.js?v=@MudVersion"></script>
     <script src="js/chartjs/chart.umd.min.js"></script>
 </body>
 
 </html>
+
+@code {
+    private static readonly Version? MudVersion = typeof(MudBlazor.MudButton).Assembly.GetName().Version;
+}
