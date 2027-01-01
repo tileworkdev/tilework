@@ -189,7 +189,7 @@ public class AcmeVerificationService
 
         var balancers = await _loadBalancerService.GetLoadBalancers();
 
-        var balancer = balancers.FirstOrDefault(lb => lb.Port == 80 && lb.Enabled == true);
+        var balancer = balancers.FirstOrDefault(lb => lb.Port == 80 && lb.Enabled);
 
         if (balancer == null)
         {

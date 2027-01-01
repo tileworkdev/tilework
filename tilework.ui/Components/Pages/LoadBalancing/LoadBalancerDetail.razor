@@ -174,7 +174,7 @@
 
     private List<ActionItem> _actions = new List<ActionItem>();
 
-    private int GetMaxRulePriority() => _rules.Count() > 0 ? _rules.Max(p => p.Priority) + 1 : 0;
+    private int GetMaxRulePriority() => _rules.Count > 0 ? _rules.Max(p => p.Priority) + 1 : 0;
 
     protected override async Task OnInitializedAsync()
     {

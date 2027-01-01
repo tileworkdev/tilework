@@ -13,28 +13,31 @@
 }
 </style>
 
-<MudStack Spacing="1" Class="ma-2" StretchItems="StretchItems.Start" Row>
-    <MudText Typo="Typo.subtitle2"><strong>@Condition.Type.GetDescription()</strong></MudText>
-    <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Variant="Variant.Text" Size="Size.Small" OnClick="OnDelete"/>
-</MudStack>
-
-<MudStack Spacing="1" Class="ma-2">
-    @for (var i = 0; i < Condition.Values.Count; i++)
-    {
-        var index = i;
-        <MudStack AlignItems="AlignItems.Center" StretchItems="StretchItems.Middle" Row>
-            <MudText Typo="Typo.subtitle2" Class="condition-prefix"><strong>@(index == 0 ? "=" : "or")</strong></MudText>
-            <MudTextField @bind-Value="Condition.Values[index]" Variant="Variant.Outlined" Required="true" Margin="Margin.Dense" />
-            <MudIconButton Icon="@Icons.Material.Filled.DeleteOutline" Variant="Variant.Text" Size="Size.Small" OnClick="@(() => RemoveValue(index))" />
-        </MudStack>
-    }
-    <MudStack AlignItems="AlignItems.Start" Row>
-        <MudText Typo="Typo.subtitle2" Class="condition-prefix"></MudText>
-        <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="AddValue">
-            Add
-        </MudButton>
+@if (Condition is not null)
+{
+    <MudStack Spacing="1" Class="ma-2" StretchItems="StretchItems.Start" Row>
+        <MudText Typo="Typo.subtitle2"><strong>@Condition.Type.GetDescription()</strong></MudText>
+        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Variant="Variant.Text" Size="Size.Small" OnClick="OnDelete"/>
     </MudStack>
-</MudStack>
+
+    <MudStack Spacing="1" Class="ma-2">
+        @for (var i = 0; i < Condition.Values.Count; i++)
+        {
+            var index = i;
+            <MudStack AlignItems="AlignItems.Center" StretchItems="StretchItems.Middle" Row>
+                <MudText Typo="Typo.subtitle2" Class="condition-prefix"><strong>@(index == 0 ? "=" : "or")</strong></MudText>
+                <MudTextField @bind-Value="Condition.Values[index]" Variant="Variant.Outlined" Required="true" Margin="Margin.Dense" />
+                <MudIconButton Icon="@Icons.Material.Filled.DeleteOutline" Variant="Variant.Text" Size="Size.Small" OnClick="@(() => RemoveValue(index))" />
+            </MudStack>
+        }
+        <MudStack AlignItems="AlignItems.Start" Row>
+            <MudText Typo="Typo.subtitle2" Class="condition-prefix"></MudText>
+            <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="AddValue">
+                Add
+            </MudButton>
+        </MudStack>
+    </MudStack>
+}
 
 @code {
     [Parameter] public Condition Condition { get; set; }
@@ -42,11 +45,12 @@
 
     protected override void OnParametersSet()
     {
-        if (Condition?.Values == null || Condition.Values.Count == 0)
-        {
-            Condition.Values ??= new List<string>();
+        if (Condition is null)
+            return;
+
+        Condition.Values ??= new List<string>();
+        if (Condition.Values.Count == 0)
             Condition.Values.Add(string.Empty);
-        }
     }
 
     void AddValue()

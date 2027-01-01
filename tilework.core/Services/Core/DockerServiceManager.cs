@@ -258,7 +258,7 @@ public class DockerServiceManager : IContainerManager
     {
         string[] imageParts = image.Split(':');
 
-        if ((await ImageExists(image)) == false)
+        if (!(await ImageExists(image)))
         {
             _logger.LogInformation($"Cannot find image {image} locally. Pulling it");
 
