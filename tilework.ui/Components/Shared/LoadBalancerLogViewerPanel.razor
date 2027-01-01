@@ -200,7 +200,7 @@
         {
             var to = DateTimeOffset.UtcNow;
             var from = GetRangeStart(_selectedRange, to);
-            var entries = await LoadData(from, to, SortOrder.Ascending) ?? new();
+            var entries = await LoadData(from, to, SortOrder.Descending) ?? new();
             var browserTimeZone = _browserTimeZone ?? await BrowserTimeZoneProvider.GetTimeZoneAsync();
 
             if (requestVersion == _requestVersion)
