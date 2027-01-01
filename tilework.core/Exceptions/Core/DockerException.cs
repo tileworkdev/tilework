@@ -8,9 +8,10 @@ public class DockerException : Exception
 {
     public ContainerExceptionType? Type { get; set; } = null;
 
-    private static readonly Regex PortConflictRegex = new(
-        @"failed\s+to\s+bind\s+host\s+port\s+[^\s:]+:\d+(?:/\w+)?:\s+address\s+already\s+in\s+use",
-        RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant);
+    private static readonly Dictionary<string, ContainerExceptionType> ErrorPatterns = new()
+    {
+        [@"failed to bind host port \S+:\d+(/\w+)?: address already in use"] = ContainerExceptionType.PORT_CONFLICT
+    };
 
     public DockerException(string message) : base(BuildExceptionMessage(message, out var parsedMessage))
     {
@@ -22,8 +23,12 @@ public class DockerException : Exception
         if (string.IsNullOrWhiteSpace(message))
             return null;
 
-        if (PortConflictRegex.IsMatch(message))
-            return ContainerExceptionType.PORT_CONFLICT;
+        foreach (var (pattern, type) in ErrorPatterns)
+        {
+            if (Regex.IsMatch(message, pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
+                TimeSpan.FromMilliseconds(100)))
+                return type;
+        }
 
         return null;
     }
