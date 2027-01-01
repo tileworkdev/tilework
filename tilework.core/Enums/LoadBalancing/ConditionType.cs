@@ -13,5 +13,7 @@ public enum ConditionType
     [Description("SNI FQDN")]
     SNI,
     [Description("Source IP")]
-    SourceIp
+    SourceIp,
+    [Description("Protocol type")]
+    ProtocolType
 }

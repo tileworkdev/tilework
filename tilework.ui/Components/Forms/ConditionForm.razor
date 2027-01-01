@@ -1,4 +1,3 @@
-@using Tilework.LoadBalancing.Enums
 @using Tilework.LoadBalancing.Models
 @using Tilework.Core.Enums
 @using System.Collections.Generic
@@ -26,7 +25,19 @@
             var index = i;
             <MudStack AlignItems="AlignItems.Center" StretchItems="StretchItems.Middle" Row>
                 <MudText Typo="Typo.subtitle2" Class="condition-prefix"><strong>@(index == 0 ? "=" : "or")</strong></MudText>
-                <MudTextField @bind-Value="Condition.Values[index]" Variant="Variant.Outlined" Required="true" Margin="Margin.Dense" />
+                @if (Options is not null)
+                {
+                    <MudSelect T="string" @bind-Value="Condition.Values[index]" Variant="Variant.Outlined" Required="true" Margin="Margin.Dense">
+                        @foreach (var option in Options)
+                        {
+                            <MudSelectItem T="string" Value="@option">@option</MudSelectItem>
+                        }
+                    </MudSelect>
+                }
+                else
+                {
+                    <MudTextField @bind-Value="Condition.Values[index]" Variant="Variant.Outlined" Required="true" Margin="Margin.Dense" />
+                }
                 <MudIconButton Icon="@Icons.Material.Filled.DeleteOutline" Variant="Variant.Text" Size="Size.Small" OnClick="@(() => RemoveValue(index))" />
             </MudStack>
         }
@@ -40,6 +51,7 @@
 }
 
 @code {
+    [Parameter] public IReadOnlyList<string>? Options { get; set; }
     [Parameter] public Condition Condition { get; set; }
     [Parameter] public EventCallback OnDelete { get; set; }
 

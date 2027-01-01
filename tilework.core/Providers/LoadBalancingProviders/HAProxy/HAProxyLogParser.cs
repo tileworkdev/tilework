@@ -11,6 +11,9 @@ namespace Tilework.LoadBalancing.Haproxy;
 
 public static partial class HAProxyLogParser
 {
+    public static IReadOnlyList<LogTextFilter> HttpRequestFilters { get; } =
+        [new LogTextFilter(LogTextOperator.Contains, " HTTP/")];
+
     public static bool TryParse(LoggingData data, out LoadBalancerLogEntry? entry)
     {
         entry = null;

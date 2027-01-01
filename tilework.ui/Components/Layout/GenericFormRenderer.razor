@@ -22,15 +22,7 @@
 
             if (options != null)
             {
-                <MudSelect T="object" Label="@label" Variant="Variant.Outlined"
-                           For="@(CreateExpression<object>(prop))"
-                           Value="@(prop.GetValue(Model))"
-                           ValueChanged="@(v => HandleChange(prop, v))">
-                    @foreach (var option in options)
-                    {
-                        <MudSelectItem T="object" Value="@option.Value">@option.Text</MudSelectItem>
-                    }
-                </MudSelect>
+                @RenderSelect(prop, label, options)
             }
             else if (underlyingType == typeof(string))
             {
@@ -106,13 +98,29 @@
             await OnChange.InvokeAsync((prop.Name, value));
     }
 
+    private RenderFragment RenderSelect(PropertyInfo prop, string label, List<SelectOptionItem> options)
+    {
+        var method = typeof(GenericFormRenderer).GetMethod(nameof(RenderTypedSelect),
+            BindingFlags.Instance | BindingFlags.NonPublic)!;
+        return (RenderFragment)method.MakeGenericMethod(prop.PropertyType)
+            .Invoke(this, new object[] { prop, label, options })!;
+    }
+
+    private RenderFragment RenderTypedSelect<T>(PropertyInfo prop, string label, List<SelectOptionItem> options) =>
+        @<MudSelect T="T" Label="@label" Variant="Variant.Outlined"
+                    For="@(CreateExpression<T>(prop))"
+                    Value="@((T)prop.GetValue(Model)!)"
+                    ValueChanged="@((T value) => HandleChange(prop, value))">
+            @foreach (var option in options)
+            {
+                <MudSelectItem T="T" Value="@((T)option.Value!)">@option.Text</MudSelectItem>
+            }
+        </MudSelect>;
+
     private Expression<Func<T>> CreateExpression<T>(PropertyInfo prop)
     {
         var modelExpression = Expression.Constant(Model);
         Expression body = Expression.Property(modelExpression, prop);
-        if (prop.PropertyType != typeof(T))
-            body = Expression.Convert(body, typeof(T));
-
         return Expression.Lambda<Func<T>>(body);
     }
 }
