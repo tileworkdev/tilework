@@ -71,7 +71,7 @@ public abstract class ConfigSection
             var attribute = property.GetCustomAttribute(typeof(StatementAttribute)) as StatementAttribute;
             if (attribute != null && attribute.Name == statement[0])
             {
-                if (typeof(IList).IsAssignableFrom(property.PropertyType) == true)
+                if (typeof(IList).IsAssignableFrom(property.PropertyType))
                 {
                     var currentValue = (IList)property.GetValue(this);
                     var elementType = property.PropertyType.GetGenericArguments()[0];

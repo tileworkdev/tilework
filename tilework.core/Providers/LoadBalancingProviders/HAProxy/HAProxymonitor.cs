@@ -110,7 +110,7 @@ public class HAProxyMonitor
 
     public async Task GetRealtimeStatistics(LoadBalancer balancer)
     {
-        if (await _configurator.CheckLoadBalancerStatus(balancer) == false)
+        if (!await _configurator.CheckLoadBalancerStatus(balancer))
             throw new ArgumentOutOfRangeException($"Cannot get statistics for balancer {balancer}: Balancer is not running");
 
         var hostname = await _configurator.GetLoadBalancerHostname(balancer);
