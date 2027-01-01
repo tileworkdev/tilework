@@ -22,14 +22,14 @@ public sealed class CoreInitializer : IHostedService
         _serviceProvider = serviceProvider;
     }
 
-    public async Task StartAsync(CancellationToken ct)
+    public async Task StartAsync(CancellationToken cancellationToken)
     {
         _logger.LogInformation($"Initiating startup for module: Core");
         await using var scope = _serviceProvider.CreateAsyncScope();
 
         _logger.LogInformation($"Running migrations for context: TileworkContext");
         var dbContext = scope.ServiceProvider.GetRequiredService<TileworkContext>();
-        await dbContext.Database.MigrateAsync(ct);
+        await dbContext.Database.MigrateAsync(cancellationToken);
 
         scope.ServiceProvider.ConfigureEvents();
 
@@ -38,5 +38,5 @@ public sealed class CoreInitializer : IHostedService
     }
 
 
-    public Task StopAsync(CancellationToken ct) => Task.CompletedTask;
+    public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 }
