@@ -119,9 +119,13 @@
   text-align: left;
 }
 
+.tilework-lb-log-table code {
+  font-size: var(--mud-typography-body2-size);
+  line-height: var(--mud-typography-body2-lineheight);
+}
+
 .tilework-lb-log-detail-table code {
   display: block;
-  font: inherit;
   overflow-wrap: anywhere;
   white-space: normal;
 }
