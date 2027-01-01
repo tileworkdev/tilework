@@ -10,4 +10,5 @@ public enum AclCondition
     SNI,
     SourceIp,
     VariableSet,
+    ProtocolType,
 }

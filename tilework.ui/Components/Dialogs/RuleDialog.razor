@@ -40,27 +40,22 @@
                         <MudCardContent>
                             @foreach (var condition in Rule.Conditions)
                             {
-                                <ConditionForm Condition="condition"
+                                <ConditionForm Condition="condition" Options="@GetConditionOptions(condition.Type)"
                                             OnDelete="@(() => RemoveCondition(condition))" />
                                 <MudDivider/>
                             }
 
                             <MudStack AlignItems="AlignItems.Start" Row>
-                                <MudMenu Disabled="@(!CanAddCondition)" AnchorOrigin="Origin.BottomCenter" Class="mt-4">
-                                    <ActivatorContent>
-                                        <MudTooltip Disabled="@(AllowedConditionTypes.Any())" Text="This protocol does not support rule conditions.">
-                                            <MudButton Disabled="@(!CanAddCondition)" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add">
-                                                Add condition
-                                            </MudButton>
-                                        </MudTooltip>
-                                    </ActivatorContent>
-                                    <ChildContent>
+                                <MudTooltip Disabled="@CanAddCondition" Text="@(AllowedConditionTypes.Any() ? "All available conditions are already in use." : "This protocol does not support rule conditions.")">
+                                    <MudMenu Label="Add condition" StartIcon="@Icons.Material.Filled.Add"
+                                             Variant="Variant.Outlined" Color="Color.Primary" Disabled="@(!CanAddCondition)"
+                                             AnchorOrigin="Origin.BottomCenter" Class="mt-4">
                                         @foreach (var type in AvailableConditionTypes)
                                         {
                                             <MudMenuItem OnClick="@(() => AddCondition(type))">@type.GetDescription()</MudMenuItem>
                                         }
-                                    </ChildContent>
-                                </MudMenu>
+                                    </MudMenu>
+                                </MudTooltip>
                             </MudStack>
                         </MudCardContent>
                     </MudCard>
@@ -153,6 +148,13 @@
     }
 
     void Cancel() => MudDialog.Cancel();
+
+    IReadOnlyList<string>? GetConditionOptions(ConditionType type) => type switch
+    {
+        ConditionType.ProtocolType => LoadBalancerConditionRules.GetAllowedProtocolTypes(Protocol)
+            .Select(protocol => protocol.ToString()).ToArray(),
+        _ => null
+    };
 
     IEnumerable<ConditionType> AllowedConditionTypes => LoadBalancerConditionRules.GetAllowedConditions(Protocol);
     IEnumerable<RuleActionType> AllowedActionTypes => LoadBalancerActionRules.GetAllowedActions(Type);

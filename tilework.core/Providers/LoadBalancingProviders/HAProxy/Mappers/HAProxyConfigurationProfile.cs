@@ -72,6 +72,7 @@ public class HAProxyConfigurationProfile : Profile
             ConditionType.Path => AclCondition.Path,
             ConditionType.QueryString => AclCondition.QueryString,
             ConditionType.SNI => AclCondition.SNI,
+            ConditionType.ProtocolType => AclCondition.ProtocolType,
             ConditionType.SourceIp => AclCondition.SourceIp,
             _ => throw new NotSupportedException($"Unsupported condition type for HAProxy ACL mapping: {conditionType}")
         };
@@ -183,7 +184,7 @@ public class HAProxyConfigurationProfile : Profile
             if (rule.Action == null)
                 throw new InvalidOperationException($"Rule {rule.Id} is missing an action.");
 
-            var aclNames = ruleAcls.Select(a => a.Name).ToList();
+            var aclNames = ruleAcls.Select(a => a.Name).Distinct().ToList();
             switch (rule.Action.Type)
             {
                 case RuleActionType.Forward:
@@ -199,12 +200,22 @@ public class HAProxyConfigurationProfile : Profile
                 case RuleActionType.Reject:
                     dest.TcpRequests.Add(new TcpRequest()
                     {
+                        Directive = ruleAcls.Any(a => a.Type == AclCondition.ProtocolType)
+                            ? TcpRequestDirective.ContentReject : TcpRequestDirective.ConnectionReject,
                         Acls = aclNames
                     });
                     break;
                 default:
                     throw new NotSupportedException($"Unsupported TCP rule action: {rule.Action.Type}");
             }
+        }
+
+        var protocols = dest.Acls.Where(a => a.Type == AclCondition.ProtocolType)
+            .Select(a => a.Name).Distinct().ToList();
+        if (protocols.Count > 0)
+        {
+            dest.TcpRequests.Insert(0, new TcpRequest { Directive = TcpRequestDirective.InspectDelay });
+            dest.TcpRequests.Add(new TcpRequest { Directive = TcpRequestDirective.ContentAccept, Acls = new() { string.Join(" or ", protocols) } });
         }
     }
 
@@ -214,12 +225,21 @@ public class HAProxyConfigurationProfile : Profile
         for (int i = 0; i < rule.Conditions.Count; i++)
         {
             var condition = rule.Conditions[i];
-            ruleAcls.Add(new Acl()
+            var type = context.Mapper.Map<AclCondition>(condition.Type);
+            
+            IEnumerable<List<string>> valueGroups = type == AclCondition.ProtocolType
+                ? condition.Values.Distinct().Select(value => new List<string> { value })
+                : new[] { condition.Values };
+
+            foreach (var values in valueGroups)
             {
-                Name = $"{rule.Id}-{i}",
-                Type = context.Mapper.Map<AclCondition>(condition.Type),
-                Values = condition.Values
-            });
+                ruleAcls.Add(new Acl
+                {
+                    Name = $"{rule.Id}-{i}",
+                    Type = type,
+                    Values = values
+                });
+            }
         }
 
         return ruleAcls;
