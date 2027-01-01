@@ -53,7 +53,7 @@ public class TelegrafConfigurator : BaseContainerProvider, IMonitoringDataCollec
         var text = File.ReadAllText(path);
         var config = Toml.ToModel(text);
 
-        if (monitors.Count() > 0)
+        if (monitors.Count > 0)
         {
             var inputs = GetOrCreate<TomlTable>(config, "inputs");
             var outputs = GetOrCreate<TomlTable>(config, "outputs");
@@ -123,7 +123,7 @@ public class TelegrafConfigurator : BaseContainerProvider, IMonitoringDataCollec
 
     public async Task ApplyConfiguration(List<Monitoring.Models.Monitor> monitors)
     {
-        if (monitors.Count() == 0)
+        if (monitors.Count == 0)
         {
             _logger.LogInformation("No active monitors found. Deferring configuration for data collector");
             await Shutdown(_serviceName);
