@@ -61,6 +61,10 @@ public class Configuration
             }
             else
             {
+                if (curStatements is null)
+                    throw new FormatException(
+                        $"Unexpected directive '{line[0]}' before the first recognized HAProxy section in '{_filename}'.");
+
                 curStatements.Add(line);
             }
         }

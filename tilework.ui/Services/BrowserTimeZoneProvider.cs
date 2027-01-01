@@ -29,7 +29,7 @@ public sealed class BrowserTimeZoneProvider : IBrowserTimeZoneProvider
     {
         if (_cachedTimeZone == null)
         {
-            await Initialize();
+            await Initialize(cancellationToken);
         }
 
         return _cachedTimeZone;
