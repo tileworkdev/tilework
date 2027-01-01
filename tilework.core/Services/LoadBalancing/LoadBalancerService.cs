@@ -75,21 +75,35 @@ public class LoadBalancerService : ILoadBalancerService
 
     private static void EnsureRuleConditionsAllowed(LoadBalancer balancer, RuleDTO rule)
     {
-        var invalid = rule.Conditions
+        var invalidConditions = rule.Conditions
             .Select(condition => condition.Type)
             .Distinct()
-            .Where(conditionType => !LoadBalancerConditionRules.IsAllowed(balancer.Protocol, conditionType))
+            .Where(type => !LoadBalancerConditionRules.IsConditionAllowed(balancer.Protocol, type))
             .ToList();
 
-        if (invalid.Count == 0)
+        if (invalidConditions.Count > 0)
         {
-            return;
+            throw new ArgumentException(
+                $"Rule contains condition types not supported by {balancer.Protocol}: {string.Join(", ", invalidConditions)}.",
+                nameof(rule));
         }
 
-        var invalidList = string.Join(", ", invalid);
-        throw new ArgumentException(
-            $"Rule contains condition types not supported by {balancer.Protocol}: {invalidList}.",
-            nameof(rule));
+        var invalidProtocols = rule.Conditions
+            .Where(condition => condition.Type == ConditionType.ProtocolType)
+            .SelectMany(condition => condition.Values is { Count: > 0 } ? condition.Values : new List<string> { string.Empty })
+            .Distinct()
+            .Where(value => !Enum.TryParse<ProtocolType>(value, out var protocolType) ||
+                protocolType.ToString() != value ||
+                !LoadBalancerConditionRules.IsProtocolTypeAllowed(balancer.Protocol, protocolType))
+            .Select(value => string.IsNullOrWhiteSpace(value) ? "(empty)" : value)
+            .ToList();
+
+        if (invalidProtocols.Count > 0)
+        {
+            throw new ArgumentException(
+                $"Rule contains protocol types not supported by {balancer.Protocol}: {string.Join(", ", invalidProtocols)}.",
+                nameof(rule));
+        }
     }
 
     private static void EnsureRuleActionAllowed(LoadBalancer balancer, RuleDTO rule)

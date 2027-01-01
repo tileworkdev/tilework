@@ -40,7 +40,7 @@
                         <MudCardContent>
                             @foreach (var condition in Rule.Conditions)
                             {
-                                <ConditionForm Condition="condition"
+                                <ConditionForm Condition="condition" Options="@GetConditionOptions(condition.Type)"
                                             OnDelete="@(() => RemoveCondition(condition))" />
                                 <MudDivider/>
                             }
@@ -148,6 +148,13 @@
     }
 
     void Cancel() => MudDialog.Cancel();
+
+    IReadOnlyList<string>? GetConditionOptions(ConditionType type) => type switch
+    {
+        ConditionType.ProtocolType => LoadBalancerConditionRules.GetAllowedProtocolTypes(Protocol)
+            .Select(protocol => protocol.ToString()).ToArray(),
+        _ => null
+    };
 
     IEnumerable<ConditionType> AllowedConditionTypes => LoadBalancerConditionRules.GetAllowedConditions(Protocol);
     IEnumerable<RuleActionType> AllowedActionTypes => LoadBalancerActionRules.GetAllowedActions(Type);
