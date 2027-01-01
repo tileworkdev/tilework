@@ -86,7 +86,7 @@ public class LokiConfigurator : BaseContainerProvider, ILoggingDataPersistenceCo
         Dictionary<string, string> filters,
         DateTimeOffset start,
         DateTimeOffset end,
-        SortOrder order)
+        SortOrder order, IReadOnlyList<LogTextFilter>? textFilters = null)
     {
         if (string.IsNullOrWhiteSpace(module))
             throw new ArgumentException("A logging module is required", nameof(module));
@@ -102,6 +102,17 @@ public class LokiConfigurator : BaseContainerProvider, ILoggingDataPersistenceCo
             ValidateLabelName(selector.Key);
             return $"{selector.Key}=\"{EscapeLabelValue(selector.Value)}\"";
         })) + "}";
+
+        foreach (var filter in textFilters ?? [])
+        {
+            var op = filter.Operator switch
+            {
+                LogTextOperator.Contains => "|=",
+                LogTextOperator.NotContains => "!=",
+                _ => throw new ArgumentOutOfRangeException(nameof(textFilters))
+            };
+            query += $" {op} {System.Text.Json.JsonSerializer.Serialize(filter.Value)}";
+        }
 
         var target = await GetTarget();
         var api = _apiFactory.GetApiService($"http://{target.Host.Value}:{target.Port}");
