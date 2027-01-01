@@ -11,7 +11,7 @@
             <MudText Typo="Typo.h6">@Title</MudText>
         </CardHeaderContent>
         <CardHeaderActions>
-            <div class="d-flex align-items-center pt-2">
+            <div class="d-flex align-center pt-2">
                 <MudToggleGroup Class="mr-3" T="string" Value="_selectedRange" Color="Color.Primary"
                                 ValueChanged="OnRangeChanged" Style="width: 20rem">
                     <MudToggleItem Value="@("1h")" />
@@ -99,7 +99,7 @@
                     <MudTd DataLabel="Source"><code>@context.SourceAddress</code></MudTd>
                     <MudTd DataLabel="Host"><code>@(context.HostHeader ?? "—")</code></MudTd>
                     <MudTd DataLabel="Request" Class="tilework-lb-log-request">
-                        <div class="tilework-lb-log-request-content">
+                        <div class="d-flex align-center gap-2">
                             <MudChip T="string" Size="Size.Small" Color="Color.Primary"><code>@context.Method.Method</code></MudChip>
                             <code class="tilework-lb-log-path" title="@context.Path">@context.Path</code>
                         </div>

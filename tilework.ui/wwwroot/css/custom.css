@@ -1,3 +1,6 @@
+.mud-table.mud-table-dense .mud-table-row .mud-table-cell {
+  padding-block: 8px;
+}
 
 .timeseries-chart-container {
   position: relative;
@@ -46,7 +49,6 @@
 }
 
 .tilework-log-message {
-  color: #d1d7e0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -92,13 +94,6 @@
   max-width: 30rem;
 }
 
-.tilework-lb-log-request-content {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 0;
-}
-
 .tilework-lb-log-path {
   display: block;
   min-width: 0;
@@ -132,10 +127,6 @@
 }
 
 /* Application shell */
-.tilework-appbar {
-  border-bottom: 1px solid var(--mud-palette-lines-default);
-}
-
 .tilework-wordmark {
   color: var(--mud-palette-text-primary);
   font-weight: 720;
@@ -161,10 +152,6 @@
   font-weight: 600;
 }
 
-.tilework-nav-menu .mud-nav-link:hover {
-  background-color: var(--mud-palette-action-default-hover);
-}
-
 .tilework-nav-menu .mud-nav-link.active:not(.mud-nav-link-disabled) {
   color: var(--mud-palette-primary);
   background-color: color-mix(in srgb, var(--mud-palette-primary) 12%, transparent);
@@ -179,8 +166,4 @@
   border-radius: 999px;
   background: var(--mud-palette-primary);
   content: "";
-}
-
-.tilework-nav-menu .mud-nav-link.active .mud-nav-link-icon {
-  color: var(--mud-palette-primary);
 }
