@@ -19,7 +19,7 @@ public sealed class CertificateManagementInitializer : IHostedService
         _serviceProvider = serviceProvider;
     }
 
-    public async Task StartAsync(CancellationToken ct)
+    public async Task StartAsync(CancellationToken cancellationToken)
     {
         _logger.LogInformation($"Initiating startup for module: CertificateManagement");
         await using var scope = _serviceProvider.CreateAsyncScope();
@@ -32,7 +32,7 @@ public sealed class CertificateManagementInitializer : IHostedService
         });   
     }
 
-    public async Task StopAsync(CancellationToken ct)
+    public async Task StopAsync(CancellationToken cancellationToken)
     {
         _logger.LogInformation($"Initiating shutdown for module: CertificateManagement");
         await using var scope = _serviceProvider.CreateAsyncScope();

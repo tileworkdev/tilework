@@ -20,7 +20,7 @@ public sealed class MonitoringInitializer : IHostedService
         _serviceProvider = serviceProvider;
     }
 
-    public async Task StartAsync(CancellationToken ct)
+    public async Task StartAsync(CancellationToken cancellationToken)
     {
         _logger.LogInformation($"Initiating startup for module: Monitoring");
         await using var scope = _serviceProvider.CreateAsyncScope();
@@ -29,7 +29,7 @@ public sealed class MonitoringInitializer : IHostedService
         await monitoringDataCollectorService.ApplyConfiguration();
     }
 
-    public async Task StopAsync(CancellationToken ct)
+    public async Task StopAsync(CancellationToken cancellationToken)
     {
         _logger.LogInformation($"Initiating shutdown for module: Monitoring");
         await using var scope = _serviceProvider.CreateAsyncScope();
