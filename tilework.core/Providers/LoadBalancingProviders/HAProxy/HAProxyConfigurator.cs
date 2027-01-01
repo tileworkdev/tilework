@@ -149,7 +149,7 @@ public class HAProxyConfigurator : BaseContainerProvider, ILoadBalancingConfigur
 
     public async Task ConfigureMonitoring(LoadBalancer loadBalancer)
     {
-        if (loadBalancer.Enabled == true && _monitoringDataCollectorService.IsMonitored(loadBalancer.Id.ToString()) == false)
+        if (loadBalancer.Enabled && !_monitoringDataCollectorService.IsMonitored(loadBalancer.Id.ToString()))
         {
             var monitoringSource = new MonitoringSource()
             {
@@ -161,7 +161,7 @@ public class HAProxyConfigurator : BaseContainerProvider, ILoadBalancingConfigur
             };
             await _monitoringDataCollectorService.StartMonitoring(monitoringSource);
         }
-        else if (loadBalancer.Enabled == false && _monitoringDataCollectorService.IsMonitored(loadBalancer.Id.ToString()) == true)
+        else if (!loadBalancer.Enabled && _monitoringDataCollectorService.IsMonitored(loadBalancer.Id.ToString()))
         {
             await _monitoringDataCollectorService.StopMonitoring(loadBalancer.Id.ToString());
         }
@@ -169,7 +169,7 @@ public class HAProxyConfigurator : BaseContainerProvider, ILoadBalancingConfigur
 
     public async Task ApplyConfiguration(LoadBalancer loadBalancer)
     {
-        if(loadBalancer.Enabled == true)
+        if(loadBalancer.Enabled)
         {
             var port = new ContainerPort()
             {

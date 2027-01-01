@@ -22,8 +22,8 @@ public class Server
 
     public override string ToString()
     {
-        var checkStr = Check == true ? "check" : "";
-        var tlsStr = Tls == true ? "ssl verify none" : "";
+        var checkStr = Check ? "check" : "";
+        var tlsStr = Tls ? "ssl verify none" : "";
         return $"{Name} {Address}:{Port} {tlsStr} {checkStr}";
     }
 }
