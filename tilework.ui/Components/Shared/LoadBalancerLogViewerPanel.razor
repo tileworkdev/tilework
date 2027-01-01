@@ -47,21 +47,21 @@
             <MudTable T="LoadBalancerLogEntry" Items="@_entries" Dense="true" Hover="true"
                       Outlined="false" Elevation="0" Square="true" FixedHeader="true" Virtualize="true"
                       Height="auto" ItemSize="24"
-                      Breakpoint="Breakpoint.Sm"
+                      Breakpoint="Breakpoint.None"
                       Class="tilework-lb-log-table" ContainerClass="overflow-visible" CellClass="py-0" aria-label="@Title">
                 <ColGroup>
-                    <col style="width: 3rem" />
-                    <col style="width: 15rem" />
+                    <col style="width: 2rem" />
+                    <col class="tilework-lb-log-timestamp" style="width: 15rem" />
+                    <col class="tilework-lb-log-action" style="width: 14%" />
+                    <col class="tilework-lb-log-source" style="width: 16%" />
+                    <col class="tilework-lb-log-host" style="width: 16%" />
                     <col />
-                    <col style="width: 10rem" />
-                    <col style="width: 12rem" />
-                    <col />
+                    <col style="width: 5rem" />
                     <col style="width: 6rem" />
-                    <col style="width: 8rem" />
                 </ColGroup>
                 <HeaderContent>
-                    <MudTh />
-                    <MudTh>
+                    <MudTh Class="px-0" />
+                    <MudTh Class="tilework-lb-log-timestamp">
                         Timestamp
                         @if (_browserTimeZone is not null)
                         {
@@ -70,42 +70,42 @@
                             </MudText>
                         }
                     </MudTh>
-                    <MudTh>Action</MudTh>
-                    <MudTh>Source</MudTh>
-                    <MudTh>Host</MudTh>
+                    <MudTh Class="tilework-lb-log-action">Action</MudTh>
+                    <MudTh Class="tilework-lb-log-source">Source</MudTh>
+                    <MudTh Class="tilework-lb-log-host">Host</MudTh>
                     <MudTh>Request</MudTh>
-                    <MudTh>Status</MudTh>
+                    <MudTh Class="text-center">Status</MudTh>
                     <MudTh Class="tilework-lb-log-number">Total time</MudTh>
                 </HeaderContent>
                 <RowTemplate>
-                    <MudTd>
+                    <MudTd Class="px-0 text-center">
                         <MudIconButton Icon="@(IsExpanded(context) ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)"
                                        Size="Size.Small"
                                        OnClick="@(() => ToggleDetails(context))"
                                        title="@(IsExpanded(context) ? "Hide request details" : "Show request details")" />
                     </MudTd>
                     <MudTd DataLabel="Timestamp" Class="tilework-lb-log-timestamp"><code>@FormatTimestamp(context.Timestamp)</code></MudTd>
-                    <MudTd DataLabel="Action">
+                    <MudTd DataLabel="Action" Class="tilework-lb-log-action">
                         <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1" title="@FormatAction(context)">
-                            <MudIcon Icon="@GetActionIcon(context.Action)"
+                            <MudIcon Class="flex-shrink-0" Icon="@GetActionIcon(context.Action)"
                                      Color="@(context.Action == LoadBalancerLogAction.ForwardingFailed ? Color.Error : Color.Default)"
                                      Size="Size.Small" />
                             @if (!string.IsNullOrWhiteSpace(context.Backend))
                             {
-                                <code>@context.Backend</code>
+                                <code class="mud-typography-nowrap">@context.Backend</code>
                             }
                         </MudStack>
                     </MudTd>
-                    <MudTd DataLabel="Source"><code>@context.SourceAddress</code></MudTd>
-                    <MudTd DataLabel="Host"><code>@(context.HostHeader ?? "—")</code></MudTd>
-                    <MudTd DataLabel="Request" Class="tilework-lb-log-request">
+                    <MudTd DataLabel="Source" Class="tilework-lb-log-source"><code>@context.SourceAddress</code></MudTd>
+                    <MudTd DataLabel="Host" Class="tilework-lb-log-host"><code>@(context.HostHeader ?? "—")</code></MudTd>
+                    <MudTd DataLabel="Request">
                         <div class="d-flex align-center gap-2">
-                            <MudChip T="string" Size="Size.Small" Color="Color.Primary"><code>@context.Method.Method</code></MudChip>
-                            <code class="tilework-lb-log-path" title="@context.Path">@context.Path</code>
+                            <MudChip T="string" Class="flex-shrink-0" Size="Size.Small" Color="Color.Primary"><code>@context.Method.Method</code></MudChip>
+                            <code class="mud-typography-nowrap" title="@context.Path">@context.Path</code>
                         </div>
                     </MudTd>
-                    <MudTd DataLabel="Status">
-                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="@GetStatusColor(context.StatusCode)">
+                    <MudTd DataLabel="Status" Class="text-center">
+                        <MudChip T="string" Class="ma-0" Size="Size.Small" Variant="Variant.Outlined" Color="@GetStatusColor(context.StatusCode)">
                             <code>@((int)context.StatusCode)</code>
                         </MudChip>
                     </MudTd>
@@ -120,9 +120,9 @@
                                     <MudCardContent Class="pa-0">
                                         <MudSimpleTable Dense="true" Elevation="0" Square="true" Class="tilework-lb-log-detail-table ma-0">
                                             <colgroup>
-                                                <col style="width: 10rem" />
+                                                <col style="width: 20%" />
                                                 <col />
-                                                <col style="width: 10rem" />
+                                                <col style="width: 20%" />
                                                 <col />
                                             </colgroup>
                                             <tbody>
