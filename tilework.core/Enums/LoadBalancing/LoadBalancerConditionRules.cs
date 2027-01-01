@@ -28,12 +28,18 @@ public static class LoadBalancerConditionRules
         ConditionType.SourceIp
     };
 
+    private static readonly ConditionType[] TcpConditions =
+    {
+        ConditionType.SourceIp
+    };
+
     public static IReadOnlyList<ConditionType> GetAllowedConditions(LoadBalancerProtocol protocol)
     {
         return protocol switch
         {
             LoadBalancerProtocol.HTTP => HttpConditions,
             LoadBalancerProtocol.HTTPS => HttpsConditions,
+            LoadBalancerProtocol.TCP => TcpConditions,
             LoadBalancerProtocol.TLS => TlsConditions,
             _ => Array.Empty<ConditionType>()
         };
