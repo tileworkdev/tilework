@@ -10,7 +10,7 @@ public interface ILoggingDataPersistenceConfigurator
                                     Dictionary<string, string> filters,
                                     DateTimeOffset start,
                                     DateTimeOffset end,
-                                    SortOrder order);
+                                    SortOrder order, IReadOnlyList<LogTextFilter>? textFilters = null);
     Task ApplyConfiguration();
     Task Shutdown();
 }

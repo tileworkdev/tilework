@@ -553,7 +553,8 @@ public class LoadBalancerService : ILoadBalancerService
         var backendNames = await _dbContext.TargetGroups
             .AsNoTracking()
             .ToDictionaryAsync(group => group.Id.ToString(), group => group.Name);
-        var logData = await _loggingService.GetLoggingData("loadbalancing", filters, start, end, order);
+        var logData = await _loggingService.GetLoggingData(
+            "loadbalancing", filters, start, end, order, HAProxyLogParser.HttpRequestFilters);
 
         var entries = new List<LoadBalancerLogEntry>();
         foreach (var data in logData)

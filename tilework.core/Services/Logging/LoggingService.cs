@@ -18,8 +18,8 @@ public class LoggingService
         Dictionary<string, string> filters,
         DateTimeOffset start,
         DateTimeOffset end,
-        SortOrder order)
+        SortOrder order, IReadOnlyList<LogTextFilter>? textFilters = null)
     {
-        return _persistenceConfigurator.GetData(module, filters, start, end, order);
+        return _persistenceConfigurator.GetData(module, filters, start, end, order, textFilters);
     }
 }
