@@ -67,7 +67,17 @@ internal static class TileworkTheme
         {
             Default = new DefaultTypography
             {
-                FontFamily = ["Inter", "Helvetica", "Arial", "sans-serif"]
+                FontFamily = ["Inter", "Helvetica", "Arial", "sans-serif"],
+                FontSize = "0.8125rem",
+                LineHeight = "1.125rem"
+            },
+            Subtitle1 = new Subtitle1Typography { FontSize = "0.8125rem", LineHeight = "1.125rem" },
+            Subtitle2 = new Subtitle2Typography { FontSize = "0.8125rem", LineHeight = "1.125rem" },
+            Body1 = new Body1Typography { FontSize = "0.8125rem", LineHeight = "1.125rem" },
+            Body2 = new Body2Typography { FontSize = "0.8125rem", LineHeight = "1.125rem" },
+            Button = new ButtonTypography
+            {
+                FontSize = "0.8125rem"
             }
         }
     };

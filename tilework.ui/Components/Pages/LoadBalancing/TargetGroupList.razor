@@ -1,3 +1,4 @@
+@using Tilework.LoadBalancing.Enums
 @using Tilework.LoadBalancing.Interfaces
 @using Tilework.LoadBalancing.Models
 
@@ -17,12 +18,31 @@
     </HeaderContent>
     <RowContent>
         <MudTd DataLabel="Name"><MudLink Href="@($"/lb/targetgroups/{context.Id}")">@context.Name</MudLink></MudTd>
-        <MudTd DataLabel="Name">@context.Protocol</MudTd>
-        <MudTd DataLabel="Targets">@_loadBalancerService.GetTargets(context).Result.Count</MudTd>
+        <MudTd DataLabel="Type">@context.Protocol</MudTd>
+        <MudTd DataLabel="Targets">
+            @{
+                var counts = _counts[context.Id];
+                var (icon, color) = counts switch
+                {
+                    { Healthy: 0, Down: 0 } => (Icons.Material.Outlined.HelpOutline, Colors.Gray.Darken1),
+                    { Healthy: 0 } => (Icons.Material.Outlined.Cancel, Colors.Red.Darken2),
+                    _ when counts.Healthy < counts.Total => (Icons.Material.Outlined.ErrorOutline, Colors.Orange.Darken2),
+                    _ => (Icons.Material.Outlined.CheckCircle, Colors.Green.Darken2)
+                };
+            }
+            <MudTooltip Text="@($"{counts.Healthy} healthy, {counts.Down} down, {counts.Total - counts.Healthy - counts.Down} unknown")">
+                <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
+                    <MudIcon Icon="@icon" Style="@($"color:{color};")" Size="Size.Small" />
+                    <MudText Typo="Typo.body2">@counts.Healthy / @counts.Total</MudText>
+                </MudStack>
+            </MudTooltip>
+        </MudTd>
     </RowContent>
 </GenericListview>
 
 @code {
+    private readonly Dictionary<Guid, (int Healthy, int Down, int Total)> _counts = new();
+
     public List<TargetGroupDTO> _items { get; set; } = new();
 
     private List<BreadcrumbItem> _breadcrumbs = new List<BreadcrumbItem>
@@ -38,6 +58,14 @@
 
     protected override async Task OnInitializedAsync()
     {
-        _items = await _loadBalancerService.GetTargetGroups();
+        var groups = await _loadBalancerService.GetTargetGroups();
+        foreach (var group in groups)
+        {
+            var targets = await _loadBalancerService.GetTargets(group);
+            var statuses = await Task.WhenAll(targets.Select(target => _loadBalancerService.GetTargetHealth(target.Id)));
+            _counts[group.Id] = (statuses.Count(status => status == LoadBalancerStatus.UP),
+                statuses.Count(status => status == LoadBalancerStatus.DOWN), targets.Count);
+        }
+        _items = groups;
     }
 }

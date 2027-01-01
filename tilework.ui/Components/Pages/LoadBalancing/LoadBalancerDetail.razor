@@ -38,13 +38,13 @@
                 <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
                 @if (_item.Enabled)
                 {
-                    <MudIcon Style="@($"color:{Colors.Green.Darken2};")"  Icon="@Icons.Material.Outlined.CheckCircle" Size="Size.Small"/>
-                    <MudText Style="@($"color:{Colors.Green.Darken2};")" Typo="Typo.body2">Enabled</MudText>
+                    <MudIcon Class="green-text text-darken-2"  Icon="@Icons.Material.Outlined.CheckCircle" Size="Size.Small"/>
+                    <MudText Class="green-text text-darken-2" Typo="Typo.body2">Enabled</MudText>
                 }
                 else
                 {
-                    <MudIcon Style="@($"color:{Colors.Gray.Darken1};")" Icon="@Icons.Material.Outlined.StopCircle" Size="Size.Small"/>
-                    <MudText Style="@($"color:{Colors.Gray.Darken1};")" Typo="Typo.body2">Disabled</MudText>
+                    <MudIcon Class="gray-text text-darken-1" Icon="@Icons.Material.Outlined.StopCircle" Size="Size.Small"/>
+                    <MudText Class="gray-text text-darken-1" Typo="Typo.body2">Disabled</MudText>
                 }
                 </MudStack>
             </MudItem>
@@ -52,7 +52,7 @@
     </DetailContent>
     <TabContent>
         <MudTabPanel Text="Rules">
-            <MudDataGrid T="RuleDTO" Outlined="true" Items="_rules" Hover="true">
+            <MudDataGrid T="RuleDTO" Outlined="true" Items="_rules" Hover="true" Dense="true">
                 <ToolBarContent>
                     <MudText Typo="Typo.h6">Rules</MudText>
                     <MudSpacer />
@@ -126,7 +126,7 @@
         @if(_showCertificates)
         {
             <MudTabPanel Text="Certificates">
-                <MudDataGrid T="CertificateDTO" Outlined="true" Items="_certificates" Hover="true">
+                <MudDataGrid T="CertificateDTO" Outlined="true" Items="_certificates" Hover="true" Dense="true">
                     <ToolBarContent>
                         <MudText Typo="Typo.h6">Certificates</MudText>
                         <MudSpacer />

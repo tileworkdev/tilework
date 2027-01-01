@@ -26,7 +26,7 @@
         </DetailContent>
         <TabContent>
             <MudTabPanel Text="Targets">
-                <MudDataGrid T="TargetDTO" Outlined="true" Items="_targets" Hover="true">
+                <MudDataGrid T="TargetDTO" Outlined="true" Items="_targets" Hover="true" Dense="true">
                     <ToolBarContent>
                         <MudText Typo="Typo.h6">Targets</MudText>
                         <MudSpacer />
@@ -42,18 +42,18 @@
                                     _targetHealth.TryGetValue(context.Item.Id, out var status);
                                     if (status == LoadBalancerStatus.UP)
                                     {
-                                        <MudIcon Style="@($"color:{Colors.Green.Darken2};")"  Icon="@Icons.Material.Outlined.CheckCircle" Size="Size.Small"/>
-                                        <MudText Style="@($"color:{Colors.Green.Darken2};")" Typo="Typo.body2">Up</MudText>
+                                        <MudIcon Class="green-text text-darken-2"  Icon="@Icons.Material.Outlined.CheckCircle" Size="Size.Small"/>
+                                        <MudText Class="green-text text-darken-2" Typo="Typo.body2">Up</MudText>
                                     }
                                     else if (status == LoadBalancerStatus.DOWN)
                                     {
-                                        <MudIcon Style="@($"color:{Colors.Red.Darken2};")" Icon="@Icons.Material.Outlined.Cancel" Size="Size.Small"/>
-                                        <MudText Style="@($"color:{Colors.Red.Darken2};")" Typo="Typo.body2">Down</MudText>
+                                        <MudIcon Class="red-text text-darken-2" Icon="@Icons.Material.Outlined.Cancel" Size="Size.Small"/>
+                                        <MudText Class="red-text text-darken-2" Typo="Typo.body2">Down</MudText>
                                     }
                                     else
                                     {
-                                        <MudIcon Style="@($"color:{Colors.Gray.Darken1};")" Icon="@Icons.Material.Outlined.ErrorOutline" Size="Size.Small"/>
-                                        <MudText Style="@($"color:{Colors.Gray.Darken1};")" Typo="Typo.body2">Unknown</MudText>
+                                        <MudIcon Class="gray-text text-darken-1" Icon="@Icons.Material.Outlined.ErrorOutline" Size="Size.Small"/>
+                                        <MudText Class="gray-text text-darken-1" Typo="Typo.body2">Unknown</MudText>
                                     }
                                 }
                                 </MudStack>

@@ -27,13 +27,13 @@
             <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
             @if (context.Enabled)
             {
-                <MudIcon Style="@($"color:{Colors.Green.Darken2};")"  Icon="@Icons.Material.Outlined.CheckCircle" Size="Size.Small"/>
-                <MudText Style="@($"color:{Colors.Green.Darken2};")" Typo="Typo.body2">Enabled</MudText>
+                <MudIcon Class="green-text text-darken-2"  Icon="@Icons.Material.Outlined.CheckCircle" Size="Size.Small"/>
+                <MudText Class="green-text text-darken-2" Typo="Typo.body2">Enabled</MudText>
             }
             else
             {
-                <MudIcon Style="@($"color:{Colors.Gray.Darken1};")" Icon="@Icons.Material.Outlined.StopCircle" Size="Size.Small"/>
-                <MudText Style="@($"color:{Colors.Gray.Darken1};")" Typo="Typo.body2">Disabled</MudText>
+                <MudIcon Class="gray-text text-darken-1" Icon="@Icons.Material.Outlined.StopCircle" Size="Size.Small"/>
+                <MudText Class="gray-text text-darken-1" Typo="Typo.body2">Disabled</MudText>
             }
             </MudStack>
         </MudTd>
