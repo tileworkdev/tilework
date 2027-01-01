@@ -46,9 +46,9 @@
         {
             <MudTable T="LoadBalancerLogEntry" Items="@_entries" Dense="true" Hover="true"
                       Outlined="false" Elevation="0" Square="true" FixedHeader="true" Virtualize="true"
-                      Height="auto" ItemSize="24"
+                      ItemSize="24" OverscanCount="8"
                       Breakpoint="Breakpoint.None"
-                      Class="tilework-lb-log-table" ContainerClass="overflow-visible" CellClass="py-0" aria-label="@Title">
+                      Class="tilework-lb-log-table" ContainerStyle="overflow: visible;" CellClass="py-0" aria-label="@Title">
                 <ColGroup>
                     <col style="width: 2rem" />
                     <col class="tilework-lb-log-timestamp" style="width: 15rem" />
